@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carnes Guerra | Catálogo Online & Pedidos</title>
-    <meta name="description" content="Carnicería en Rawson. Elegí tus cortes, armá el pedido en 2 minutos y mandalo por WhatsApp. Retiro en el local o envío a domicilio. Por mayor para fiestas y eventos.">
+    <meta name="description" content="Carnicería en Rawson. Elegí tus cortes, armá el pedido en 2 minutos y mandalo por WhatsApp. Retiro en el local o envío a todo San Juan desde $2.000. Por mayor para fiestas y eventos.">
     <meta name="theme-color" content="#18181b">
     <link rel="canonical" href="https://carnesguerra.online/">
 
@@ -106,7 +106,7 @@
             <p class="text-center text-xs text-gray-600 mt-1">Armá tu pedido en 2 minutos y te llega armado por WhatsApp.</p>
             <div class="grid grid-cols-3 gap-2 mt-3 text-[11px] font-bold text-zinc-800">
                 <div class="bg-white/95 border border-gray-200 rounded-xl px-2 py-2 text-center shadow-sm flex flex-col items-center gap-1"><i class="fa-solid fa-scale-balanced text-red-600 text-base"></i>Pagás lo que pesa</div>
-                <div class="bg-white/95 border border-gray-200 rounded-xl px-2 py-2 text-center shadow-sm flex flex-col items-center gap-1"><i class="fa-solid fa-motorcycle text-red-600 text-base"></i>Retiro o envío</div>
+                <div class="bg-white/95 border border-gray-200 rounded-xl px-2 py-2 text-center shadow-sm flex flex-col items-center gap-1"><i class="fa-solid fa-motorcycle text-red-600 text-base"></i>Envíos a todo San Juan</div>
                 <div class="bg-white/95 border border-gray-200 rounded-xl px-2 py-2 text-center shadow-sm flex flex-col items-center gap-1"><i class="fa-solid fa-credit-card text-red-600 text-base"></i>MP, tarjeta o efectivo</div>
             </div>
         </section>
@@ -235,6 +235,10 @@
 
             <!-- Total Estimado y Explicación Transparente de Pago -->
             <div class="bg-emerald-50/80 p-3.5 rounded-xl border border-emerald-200 space-y-1.5">
+                <div id="envioRow" class="hidden flex justify-between items-center text-xs text-gray-700">
+                    <span>Productos: <strong id="modalSubtotal">$0</strong></span>
+                    <span>Envío: <strong id="modalEnvio">desde $2.000</strong></span>
+                </div>
                 <div class="flex justify-between items-center">
                     <span class="text-xs font-bold text-gray-700 uppercase">Total Estimado:</span>
                     <span id="modalTotal" class="text-base font-black text-emerald-700">$0</span>
@@ -272,6 +276,11 @@
                 <div id="deliveryAddressBox" class="hidden">
                     <label class="block text-xs font-bold text-red-700 mb-1">Dirección exacta para el Delivery: *</label>
                     <input type="text" id="clientAddress" placeholder="Ej: Calle Comandante Cabot 1540 Oeste..." class="w-full bg-red-50/40 border border-red-300 p-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                    <button type="button" id="btnUbicacion" onclick="usarUbicacion()"
+                        class="mt-2 w-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 transition-colors">
+                        <i class="fa-solid fa-location-crosshairs"></i> Calcular envío con mi ubicación
+                    </button>
+                    <p id="envioInfo" class="text-[11px] text-gray-600 mt-1.5 pl-1">🛵 Enviamos a todo San Juan. Envío desde $2.000 según la distancia.</p>
                 </div>
 
                 <!-- Método de Pago interactivo -->
@@ -340,6 +349,50 @@
         const STORE_PHONE = "5492644731947";
 
         let deliveryMode = 'retiro';
+
+        // ===== Envío por distancia (como las apps) =====
+        // Tarifa: ENVIO_BASE cubre los primeros ENVIO_KM_INCLUIDOS km; después se suma ENVIO_POR_KM por km.
+        const STORE_LAT = -31.5726103, STORE_LNG = -68.5534772;   // Dr. Ortega Oeste 1340
+        const ENVIO_BASE = 2000;
+        const ENVIO_KM_INCLUIDOS = 3;
+        const ENVIO_POR_KM = 400;
+        const FACTOR_CALLES = 1.3;   // la distancia en línea recta se ajusta a recorrido por calles
+        let clientCoords = null;
+        let envioKm = null;
+
+        function distanciaKm(lat1, lng1, lat2, lng2) {
+            const R = 6371, rad = x => x * Math.PI / 180;
+            const dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+            return 2 * R * Math.asin(Math.sqrt(a));
+        }
+
+        function costoEnvio(km) {
+            const extra = Math.max(0, Math.ceil(km - ENVIO_KM_INCLUIDOS));
+            return Math.round((ENVIO_BASE + extra * ENVIO_POR_KM) / 100) * 100;
+        }
+
+        function getEnvio() {
+            if (deliveryMode !== 'delivery') return 0;
+            return envioKm === null ? ENVIO_BASE : costoEnvio(envioKm);
+        }
+
+        function usarUbicacion() {
+            const info = document.getElementById('envioInfo');
+            if (!navigator.geolocation) { info.innerText = 'Tu celu no permite compartir la ubicación. Te confirmamos el envío por WhatsApp.'; return; }
+            info.innerText = '📍 Buscando tu ubicación...';
+            navigator.geolocation.getCurrentPosition(pos => {
+                clientCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                envioKm = distanciaKm(STORE_LAT, STORE_LNG, clientCoords.lat, clientCoords.lng) * FACTOR_CALLES;
+                info.innerHTML = `✅ Estás a unos <strong>${envioKm.toFixed(1)} km</strong>. Envío: <strong>${money(costoEnvio(envioKm))}</strong>. Te mandamos tu ubicación junto con el pedido.`;
+                const btn = document.getElementById('btnUbicacion');
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Ubicación lista';
+                btn.className = 'mt-2 w-full bg-emerald-600 text-white text-xs font-bold py-2.5 rounded-xl flex items-center justify-center gap-2';
+                renderCheckoutList();
+            }, () => {
+                info.innerText = 'No pudimos tomar tu ubicación. Envío desde $2.000: te confirmamos el costo por WhatsApp.';
+            }, { enableHighAccuracy: true, timeout: 15000 });
+        }
 
         // Base local completa actualizada
         let products = [
@@ -648,6 +701,7 @@
                 addressBox.classList.remove('hidden');
                 retiroInfo.classList.add('hidden');
             }
+            if (!document.getElementById('checkoutModal').classList.contains('hidden')) renderCheckoutList();
         }
 
         document.addEventListener('change', (e) => {
@@ -1037,7 +1091,16 @@
                 container.appendChild(itemDiv);
             }
             const totalMoney = getCartTotal();
-            document.getElementById('modalTotal').innerText = `${money(totalMoney)}`;
+            const envio = getEnvio();
+            const envioRow = document.getElementById('envioRow');
+            if (deliveryMode === 'delivery') {
+                envioRow.classList.remove('hidden');
+                document.getElementById('modalSubtotal').innerText = money(totalMoney);
+                document.getElementById('modalEnvio').innerText = envioKm === null ? `desde ${money(ENVIO_BASE)}` : money(envio);
+            } else {
+                envioRow.classList.add('hidden');
+            }
+            document.getElementById('modalTotal').innerText = `${money(totalMoney + envio)}`;
         }
 
         function filterCategory(cat) {
@@ -1106,6 +1169,7 @@
             if (deliveryMode === 'delivery') {
                 message += `*Modalidad:* Envío a Domicilio (Delivery)\n`;
                 message += `*Dirección:* ${address}\n`;
+                if (clientCoords) message += `*Ubicación:* https://maps.google.com/?q=${clientCoords.lat.toFixed(6)},${clientCoords.lng.toFixed(6)}\n`;
             } else {
                 message += `*Modalidad:* Retiro en Local (${STORE_ADDRESS})\n`;
             }
@@ -1127,6 +1191,12 @@
             }
 
             message += `----------------------------------\n`;
+            if (deliveryMode === 'delivery') {
+                message += envioKm === null
+                    ? `*Envío:* desde ${money(ENVIO_BASE)} (a confirmar)\n`
+                    : `*Envío:* ${money(getEnvio())} (~${envioKm.toFixed(1)} km)\n`;
+                totalEst += getEnvio();
+            }
             message += `*Total Estimado:* ${money(totalEst)}\n`;
             if (ORIGEN) message += `\n_Pedido web · ${ORIGEN}_`;
 
