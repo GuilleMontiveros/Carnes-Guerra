@@ -4,12 +4,41 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carnes Guerra | Catálogo Online & Pedidos</title>
+    <meta name="description" content="Carnicería en Rawson. Elegí tus cortes, armá el pedido en 2 minutos y mandalo por WhatsApp. Retiro en el local o envío a domicilio. Por mayor para fiestas y eventos.">
     <meta name="theme-color" content="#18181b">
+    <link rel="canonical" href="https://carnesguerra.online/">
+
+    <!-- Vista previa al compartir el link (WhatsApp, Instagram, Facebook) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Carnes Guerra">
+    <meta property="og:title" content="Carnes Guerra | Pedí online, retirá o recibilo en tu casa">
+    <meta property="og:description" content="Misma calidad, mismos precios que en el local. Armá tu pedido y mandalo por WhatsApp.">
+    <meta property="og:url" content="https://carnesguerra.online/">
+    <meta property="og:image" content="https://carnesguerra.online/Logo-carnesguerra.jpeg">
+    <meta property="og:locale" content="es_AR">
+    <meta name="twitter:card" content="summary">
 
     <!-- Favicon e íconos de acceso directo para el celular con el logo de Carnes Guerra -->
     <link rel="icon" type="image/jpeg" href="Logo-carnesguerra.jpeg">
     <link rel="apple-touch-icon" href="Logo-carnesguerra.jpeg">
     <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <!-- Meta Pixel: pegá el ID del píxel (Administrador de eventos) y se activa solo. Vacío = no carga nada. -->
+    <script>
+        window.META_PIXEL_ID = "";
+        if (window.META_PIXEL_ID) {
+            !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+            n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+            document,'script','https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', window.META_PIXEL_ID);
+            fbq('track', 'PageView');
+        }
+        function track(evt, data) {
+            try { if (window.fbq) fbq('track', evt, data || {}); } catch (e) {}
+        }
+    </script>
 
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <style>
@@ -30,8 +59,8 @@
 <body class="bg-gray-50 text-gray-800 font-sans pb-36 relative min-h-screen">
 
     <!-- Marca de agua de fondo de Carnes Guerra -->
-    <div class="fixed inset-0 pointer-events-none z-0 flex items-center justify-center opacity-[0.14] select-none overflow-hidden">
-        <img src="Logo-carnesguerra.jpeg" alt="Carnes Guerra Fondo" class="w-[88vw] max-w-xl object-contain">
+    <div class="fixed inset-0 pointer-events-none z-0 flex items-center justify-center opacity-[0.06] select-none overflow-hidden" aria-hidden="true">
+        <img src="Logo-carnesguerra.jpeg" alt="" class="w-[88vw] max-w-xl object-contain">
     </div>
 
     <!-- Header / Banner -->
@@ -66,7 +95,48 @@
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-4xl mx-auto px-4 py-5 relative z-10">
+    <main id="catalogo" class="max-w-4xl mx-auto px-4 py-5 relative z-10">
+
+        <!-- Propuesta de valor -->
+        <section class="mb-4">
+            <p class="text-center text-base sm:text-lg font-black text-zinc-900 leading-tight">Misma calidad, mismos precios que en el local.</p>
+            <p class="text-center text-xs text-gray-600 mt-1">Armá tu pedido en 2 minutos y te llega armado por WhatsApp.</p>
+            <div class="grid grid-cols-3 gap-2 mt-3 text-[11px] font-bold text-zinc-800">
+                <div class="bg-white/95 border border-gray-200 rounded-xl px-2 py-2 text-center shadow-sm flex flex-col items-center gap-1"><i class="fa-solid fa-scale-balanced text-red-600 text-base"></i>Pagás lo que pesa</div>
+                <div class="bg-white/95 border border-gray-200 rounded-xl px-2 py-2 text-center shadow-sm flex flex-col items-center gap-1"><i class="fa-solid fa-motorcycle text-red-600 text-base"></i>Retiro o envío</div>
+                <div class="bg-white/95 border border-gray-200 rounded-xl px-2 py-2 text-center shadow-sm flex flex-col items-center gap-1"><i class="fa-solid fa-credit-card text-red-600 text-base"></i>MP, tarjeta o efectivo</div>
+            </div>
+        </section>
+
+        <!-- Fiestas y por mayor -->
+        <section id="fiestas" class="mb-6 bg-zinc-900 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Fiestas · cumples · juntadas</p>
+            <h2 class="text-lg sm:text-xl font-black leading-tight mt-1">¿Organizás un evento? Comprá por mayor y retirá en etapas</h2>
+            <p class="text-xs text-gray-300 mt-1.5">Desde 10 kg. Reservás con tiempo y pagás solo lo que te llevás en cada retiro.</p>
+
+            <details class="mt-3 bg-zinc-800 border border-zinc-700 rounded-xl p-3">
+                <summary class="text-xs font-bold text-gray-200 cursor-pointer">🪵 ¿Cuánta leña necesito? <span class="text-amber-400">Calculalo</span></summary>
+                <label for="lenaKg" class="sr-only">Kilos de carne</label>
+                <div class="flex items-center gap-2 mt-2">
+                    <input id="lenaKg" type="number" min="1" step="1" value="10" inputmode="numeric" oninput="calcLena()"
+                        class="w-20 bg-white text-zinc-900 rounded-lg px-2 py-1.5 text-center font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <span class="text-xs text-gray-300">kg de carne →</span>
+                    <span id="lenaResult" class="text-sm font-black text-amber-400">20 kg de leña</span>
+                </div>
+                <p class="text-[10px] text-gray-400 mt-1.5">Calculamos 2 kg de leña por cada kilo de carne.</p>
+            </details>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                <a id="btnPresupuesto" href="#" onclick="pedirPresupuesto(event)"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition-colors">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> Pedir presupuesto por mayor
+                </a>
+                <button type="button" onclick="filterCategory('Vacunos'); document.getElementById('searchInput').scrollIntoView({behavior:'smooth'});"
+                    class="bg-white/10 hover:bg-white/20 text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition-colors">
+                    🥩 Ver cortes para el asado
+                </button>
+            </div>
+        </section>
 
         <!-- Buscador y Categorías -->
         <div class="mb-6 space-y-3">
@@ -116,6 +186,19 @@
         </div>
     </main>
 
+    <!-- Footer de contacto -->
+    <footer class="relative z-10 max-w-4xl mx-auto px-4 pt-4 pb-8">
+        <div class="bg-white/95 border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-center gap-4">
+            <img src="Logo-carnesguerra.jpeg" alt="Carnes Guerra · Crece con nosotros" class="w-28 h-28 object-contain">
+            <div class="text-sm text-gray-700 space-y-1.5 text-center sm:text-left">
+                <p class="font-black text-zinc-900">Carnes Guerra</p>
+                <p><i class="fa-solid fa-location-dot text-red-600 mr-1"></i>Dr. Ortega Oeste 1340 (entre Rivadavia y Magallanes), Rawson</p>
+                <p><a href="https://wa.me/5492644731947?text=%C2%A1Hola!%20Tengo%20una%20consulta." target="_blank" rel="noopener" onclick="track('Contact')" class="font-bold text-emerald-700 hover:underline"><i class="fa-brands fa-whatsapp mr-1"></i>264 473-1947</a></p>
+                <p><a href="https://www.instagram.com/carnesguerra_/" target="_blank" rel="noopener" class="font-bold text-zinc-900 hover:underline"><i class="fa-brands fa-instagram mr-1"></i>@carnesguerra_</a></p>
+            </div>
+        </div>
+    </footer>
+
     <!-- Carrito Flotante con Botón Rojo Carnicería -->
     <div id="cartBar" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-2xl p-4 transform translate-y-full transition-transform duration-300 z-50">
         <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
@@ -153,6 +236,8 @@
                     <span id="modalTotal" class="text-base font-black text-emerald-700">$0</span>
                 </div>
                 <p class="text-[11px] text-emerald-950 font-medium leading-snug">
+                    ⚖️ El peso final se confirma en la balanza del mostrador. El ticket definitivo nunca supera este total estimado.
+                </p>
             </div>
 
             <!-- Modalidad -->
@@ -504,6 +589,29 @@
             return 1;
         };
 
+        const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+        // Origen de la visita (para saber de dónde salen los pedidos): ?utm_source=ig_historia o ?ref=qr
+        const urlParams = new URLSearchParams(location.search);
+        const ORIGEN = (urlParams.get('utm_source') || urlParams.get('ref') || '').replace(/[^\w\-]/g, '').slice(0, 30)
+            || (/instagram/i.test(navigator.userAgent) ? 'instagram' : (/FBAN|FBAV/i.test(navigator.userAgent) ? 'facebook' : ''));
+
+        function calcLena() {
+            const kg = Math.max(0, parseFloat(document.getElementById('lenaKg').value) || 0);
+            document.getElementById('lenaResult').innerText = `${fmt(kg * 2)} kg de leña`;
+        }
+
+        function pedirPresupuesto(e) {
+            if (e) e.preventDefault();
+            const kg = parseFloat(document.getElementById('lenaKg').value) || 0;
+            let msg = '¡Hola! Quiero un presupuesto por mayor para un evento.';
+            const calcAbierta = document.getElementById('lenaKg').closest('details').open;
+            if (calcAbierta && kg > 0) msg += ` Calculo unos ${fmt(kg)} kg de carne.`;
+            if (ORIGEN) msg += ` (web · ${ORIGEN})`;
+            track('Contact', { content_name: 'Presupuesto por mayor' });
+            window.open(`https://wa.me/${STORE_PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
         const fmt = n => Number.isInteger(n) ? String(n) : n.toFixed(1);
         const money = n => '$' + Math.round(Number(n)).toLocaleString('es-AR');
 
@@ -716,7 +824,9 @@
             });
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="sm:col-span-2 text-center py-12 text-gray-400 text-sm">No se encontraron productos para "${search}".</div>`;
+                grid.innerHTML = cleanSearch
+                    ? `<div class="sm:col-span-2 text-center py-12 text-gray-500 text-sm">No encontramos "${esc(search)}".<br><a class="text-emerald-700 font-bold underline" target="_blank" rel="noopener" href="https://wa.me/${STORE_PHONE}?text=${encodeURIComponent('¡Hola! ¿Tienen ' + search.trim() + '?')}">Preguntanos por WhatsApp</a></div>`
+                    : `<div class="sm:col-span-2 text-center py-12 text-gray-400 text-sm">No hay productos en esta categoría por ahora.</div>`;
                 return;
             }
 
@@ -772,10 +882,10 @@
                 card.innerHTML = `
                     <div>
                         <div class="flex justify-between items-start mb-1">
-                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 ${badgeColor} rounded-md">${p.categoria}</span>
-                            <span class="text-xs font-bold text-red-600">${priceText} <span class="text-[10px] text-gray-400 font-normal">/ ${unitDisplay}</span></span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 ${badgeColor} rounded-md">${esc(p.categoria)}</span>
+                            <span class="text-xs font-bold text-red-600">${priceText} <span class="text-[10px] text-gray-400 font-normal">/ ${esc(unitDisplay)}</span></span>
                         </div>
-                        <h4 class="font-bold text-gray-800 text-sm mb-2 leading-snug">${p.producto}</h4>
+                        <h4 class="font-bold text-gray-800 text-sm mb-2 leading-snug">${esc(p.producto)}</h4>
                         ${modeSwitchHTML}
                     </div>
                     <div class="flex items-center justify-between pt-2 border-t border-gray-100 gap-2">
@@ -844,7 +954,9 @@
             if (!p) return;
             const mode = getMode(p);
             const qty = draftQty[id] !== undefined ? draftQty[id] : (cart[id] !== undefined ? cart[id].qty : stepOf(p));
+            const isNew = cart[id] === undefined;
             cart[id] = { qty, mode };
+            if (isNew) track('AddToCart', { content_name: p.producto, content_category: p.categoria, value: Math.round(calcSubtotal(p, cart[id])), currency: 'ARS' });
             updateCartBar();
             renderProducts(currentFilter, document.getElementById('searchInput').value);
         }
@@ -908,7 +1020,7 @@
                 itemDiv.className = "py-2.5 flex justify-between items-center gap-2 text-xs";
                 itemDiv.innerHTML = `
                     <div class="flex-1">
-                        <p class="font-bold text-gray-800">${prod.producto}</p>
+                        <p class="font-bold text-gray-800">${esc(prod.producto)}</p>
                         <p class="text-gray-500">${qtyText}</p>
                     </div>
                     <div class="flex items-center gap-3">
@@ -957,6 +1069,7 @@
         });
 
         function openCheckout() {
+            track('InitiateCheckout', { num_items: Object.keys(cart).length, value: Math.round(getCartTotal()), currency: 'ARS' });
             setDeliveryMode(deliveryMode);
             renderCheckoutList();
             document.getElementById('checkoutModal').classList.remove('hidden');
@@ -1011,13 +1124,35 @@
 
             message += `----------------------------------\n`;
             message += `*Total Estimado:* ${money(totalEst)}\n`;
+            if (ORIGEN) message += `\n_Pedido web · ${ORIGEN}_`;
+
+            track('Lead', { value: Math.round(totalEst), currency: 'ARS', num_items: Object.keys(cart).length });
 
             const url = `https://wa.me/${STORE_PHONE}?text=${encodeURIComponent(message)}`;
             window.open(url, '_blank');
         }
 
-        updateCategoryButtonsUI('todos');
-        renderProducts();
+        // Link directo a una categoría o búsqueda: ?cat=Ofertas  ·  ?q=asado
+        function applyUrlFilter() {
+            const q = (urlParams.get('q') || '').trim();
+            const catParam = (urlParams.get('cat') || '').trim().toLowerCase();
+            const cats = [...document.querySelectorAll('.cat-btn')].map(b => b.getAttribute('data-cat'));
+            const match = cats.find(c => c.toLowerCase() === catParam);
+            const hasOfertas = products.some(p => p.categoria === 'Ofertas');
+            currentFilter = match || (hasOfertas ? 'Ofertas' : 'todos');
+            const input = document.getElementById('searchInput');
+            if (q) {
+                input.value = q;
+                document.getElementById('clearSearchBtn').classList.remove('hidden');
+                updateCategoryButtonsUI('todos');
+            } else {
+                updateCategoryButtonsUI(currentFilter);
+            }
+            renderProducts(currentFilter, input.value);
+            if (match || q) document.getElementById('searchInput').scrollIntoView({ block: 'start' });
+        }
+
+        applyUrlFilter();
         loadSheet();
     </script>
 </body>
